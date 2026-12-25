@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soirée Jeux en Famille — Écran TV</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+<body class="tv-body">
+  <canvas id="snow-canvas"></canvas>
+  <div class="app-shell tv-layout">
+    <header class="card tv-header">
+      <div class="tv-brand">
+        <span>🎄</span>
+        <span>Noël en Famille</span>
+        <span id="tv-mode-badge" class="badge badge-gold">Accueil</span>
+      </div>
+      <div class="tv-header-right">
+        <span id="tv-round-badge" class="badge" style="display:none;"></span>
+        <button id="btn-next-round" class="btn btn-gold btn-sm" style="display:none;">➡️ Question suivante</button>
+        <button id="btn-back-lobby" class="btn btn-red btn-sm" style="display:none;" title="Quitter le jeu en cours et revenir à l'accueil">🏠 Quitter / Salon</button>
+        <button id="btn-sound" class="btn btn-sm" title="Son">🔊 Son activé</button>
+        <button id="btn-fullscreen" class="btn btn-sm" title="Plein écran">⛶ Plein écran</button>
+        <a href="/host" target="noel_host_window" data-reuse-tab="noel_host_window" class="btn btn-sm">🎛️ Animateur</a>
+      </div>
+    </header>
+
+    <main id="tv-stage" class="tv-stage"></main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Console Animateur — Noël en Famille</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <div class="app-shell host-layout">
+    <header class="card host-topbar">
+      <div class="row">
+        <span style="font-size:1.6rem;">🎛️</span>
+        <div>
+          <h1 style="font-size:1.35rem;color:var(--gold-bright);">Console Animateur — Noël en Famille</h1>
+          <div id="net-info" class="muted" style="font-size:0.85rem;">Chargement de l’adresse Wi-Fi…</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-copy-play" class="btn btn-sm">📋 Copier lien téléphones</button>
+        <a href="/" target="noel_tv_window" data-reuse-tab="noel_tv_window" class="btn btn-gold btn-sm">📺 Ouvrir écran TV (Chromecast)</a>
+        <button id="btn-back-lobby" class="btn btn-sm">🏠 Salon</button>
+        <button id="btn-show-podium" class="btn btn-sm">🏆 Podium</button>
+      </div>
+    </header>
+
+    <div class="host-grid">
+      <!-- COLONNE GAUCHE : JEUX & CONTRÔLES -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card panel">
+          <h2>
+            <span>🎮 Lancer un mini-jeu</span>
+            <span id="host-mode-badge" class="badge badge-gold">Accueil</span>
+          </h2>
+
+          <div class="row">
+            <div class="field" style="max-width:160px;">
+              <label for="rounds-input">Nombre de manches</label>
+              <input id="rounds-input" type="number" min="1" max="30" value="8" />
+            </div>
+            <div id="photo-count-pill" class="badge" style="margin-top:20px;">📸 0 photo</div>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-gold" data-start="photo_zoom">🔍 Zoom Mystère</button>
+            <button class="btn btn-blue" data-start="photo_year">📅 Quelle année ?</button>
+            <button class="btn btn-green" data-start="photo_order">⏳ Avant ou Après ?</button>
+            <button class="btn btn-red" data-start="trivia">🎅 Quiz de Noël</button>
+            <button class="btn" data-start="most_likely">🗳️ Le plus susceptible…</button>
+            <button class="btn btn-green" data-start="true_false">⚡ Vrai ou Faux</button>
+            <button class="btn btn-gold" data-start="melody">🎵 Devine la mélodie</button>
+            <button class="btn btn-blue" data-start="count_fast">👀 Compte vite !</button>
+            <button class="btn btn-red" data-start="juste_prix">📏 Le Juste Prix</button>
+            <button class="btn btn-gold" data-start="deezer_owner">🎧 À qui la chanson ?</button>
+            <button class="btn" data-start="buzzer">🚨 Buzzer Libre</button>
+          </div>
+        </section>
+
+        <section id="live-control-panel" class="card panel">
+          <h2>
+            <span>🕹️ Pilotage en direct</span>
+            <span id="host-round-badge" class="badge" style="display:none;"></span>
+          </h2>
+          <div id="live-controls-body" class="muted">Lance un jeu pour afficher les contrôles ici.</div>
+        </section>
+
+        <section class="card panel">
+          <h2>
+            <span>👨‍👩‍👧‍👦 Joueurs & scores (<span id="players-count">0</span>)</span>
+            <button id="btn-reset-scores" class="btn btn-sm">↺ Zéro scores</button>
+          </h2>
+          <div id="host-players-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+      </div>
+
+      <!-- COLONNE DROITE : GOOGLE PHOTOS PICKER API -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card panel">
+          <h2>
+            <span>📸 Google Photos Picker API</span>
+            <span id="google-status-badge" class="badge badge-red">Non configuré</span>
+          </h2>
+
+          <details>
+            <summary style="cursor:pointer;color:var(--gold-bright);font-weight:700;font-size:0.92rem;">
+              📖 Comment obtenir le Client ID et Client Secret (5 min, 1 fois)
+            </summary>
+            <div class="guide-steps" style="margin-top:10px;">
+              <ol>
+                <li>Ouvre <strong>console.cloud.google.com</strong> et crée (ou sélectionne) un projet.</li>
+                <li>Dans <strong>API et services → Bibliothèque</strong>, active <strong>Google Photos Picker API</strong>.</li>
+                <li>Dans <strong>Écran de consentement OAuth</strong> (ou <em>Google Auth Platform</em>), choisis <em>Externe</em>, donne un nom (ex. <em>Noël Famille</em>) et ajoute ton adresse Gmail dans <strong>Utilisateurs test</strong>.</li>
+                <li>Dans <strong>Identifiants → Créer → ID client OAuth</strong>, choisis <strong>Application Web</strong> et ajoute exactement cette URI de redirection autorisée :<br/>
+                  <code id="callback-uri-display">http://localhost:3000/api/auth/google/callback</code>
+                  <button type="button" id="btn-copy-callback" class="btn btn-sm" style="margin-left:6px;padding:3px 8px;">Copier</button>
+                </li>
+                <li>Colle ci-dessous ton <strong>Client ID</strong> et <strong>Client Secret</strong>, enregistre, puis clique sur <strong>Se connecter avec Google</strong>.</li>
+              </ol>
+            </div>
+          </details>
+
+          <form id="google-config-form" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="field">
+              <label for="g-client-id">Google Client ID</label>
+              <input id="g-client-id" type="text" placeholder="123456789-xxxx.apps.googleusercontent.com" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="g-client-secret">Google Client Secret</label>
+              <input id="g-client-secret" type="password" placeholder="GOCSPX-..." autocomplete="off" />
+            </div>
+            <div class="row">
+              <button type="submit" class="btn btn-sm">💾 Enregistrer les identifiants</button>
+              <a id="btn-google-login" href="/api/auth/google/start" class="btn btn-blue btn-sm" style="display:none;">🔑 Se connecter avec Google</a>
+              <button type="button" id="btn-google-disconnect" class="btn btn-sm" style="display:none;">Déconnecter</button>
+            </div>
+          </form>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+            <button id="btn-open-picker" class="btn btn-gold" disabled>
+              ✨ Choisir des photos dans Google Photos
+            </button>
+            <div id="picker-status" class="muted" style="font-size:0.9rem;display:none;"></div>
+            <div id="picker-progress" class="progress-bar" style="display:none;"><div id="picker-progress-fill" style="width:0%;"></div></div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;" class="row">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              📁 Ajouter fichiers locaux
+              <input id="local-upload-input" type="file" accept="image/*" multiple style="display:none;" />
+            </label>
+            <button id="btn-load-demo" class="btn btn-sm">🎁 Charger pack démo (6 photos)</button>
+            <button id="btn-clear-photos" class="btn btn-sm btn-red">🗑️ Tout vider</button>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <h2>
+            <span>🎧 Playlists Deezer (publiques)</span>
+            <span id="deezer-count-pill" class="badge badge-red">0 playlist</span>
+          </h2>
+          <p class="muted" style="font-size:0.84rem;">
+            Aucune clé API nécessaire ! Sur Deezer, passe une playlist en <strong>publique</strong> → <em>Partager → Copier le lien</em>, puis ajoute <strong>une playlist par personne</strong> pour jouer à <strong>« À qui appartient cette chanson ? »</strong>.
+          </p>
+          <form id="deezer-add-form" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="align-items:stretch;">
+              <input id="dz-owner" type="text" maxlength="24" placeholder="Prénom (ex. Papa)" style="flex:0.7;min-width:130px;" />
+              <input id="dz-url" type="text" placeholder="Lien ou ID de playlist Deezer…" style="flex:1.6;min-width:190px;" />
+              <button type="submit" id="dz-submit" class="btn btn-gold btn-sm">+ Ajouter</button>
+            </div>
+          </form>
+          <div id="deezer-status" class="muted" style="font-size:0.86rem;display:none;"></div>
+          <div id="deezer-playlists-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+
+        <section class="card panel">
+          <h2>
+            <span>🖼️ Photos du quiz (<span id="gallery-count">0</span>)</span>
+          </h2>
+          <p class="muted" style="font-size:0.84rem;">
+            Les photos importées via la Picker API sont mises en cache localement (rapide et résistant à l’expiration des liens). Tu peux ajouter une légende/indice pour le mode Zoom Mystère.
+          </p>
+          <div id="photo-gallery" class="photo-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

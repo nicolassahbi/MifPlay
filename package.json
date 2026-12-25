@@ -1,0 +1,16 @@
+{
+  "name": "jeux-famille-noel",
+  "version": "1.0.0",
+  "description": "Plateforme de jeux en famille pour Noël avec écran TV (Chromecast), buzzers sur téléphone en Wi-Fi local et Google Photos Picker API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}
