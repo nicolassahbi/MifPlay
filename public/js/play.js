@@ -222,7 +222,7 @@
         ? `<div class="badge badge-green" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">✅ Bravo ! +${my.pointsAwarded} pts</div>`
         : `<div class="badge badge-red" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">❌ Raté cette fois !</div>`;
     } else if (my) {
-      feedback = `<div class="badge badge-gold" style="font-size:1rem;padding:9px 16px;margin:0 auto;">⏳ Réponse enregistrée !</div>`;
+      feedback = `<div class="badge badge-gold" style="font-size:0.95rem;padding:9px 14px;margin:0 auto;">✓ Choix enregistré — touche un autre bouton pour changer</div>`;
     } else if (revealed) {
       feedback = `<div class="badge" style="font-size:1rem;padding:9px 16px;margin:0 auto;">Temps écoulé !</div>`;
     }
@@ -243,7 +243,7 @@
                   type="button"
                   class="play-opt-btn opt-color-${idx % 4} ${isSelected ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${dimmed ? 'dimmed' : ''}"
                   data-choice="${idx}"
-                  ${my || revealed ? 'disabled' : ''}
+                  ${revealed ? 'disabled' : ''}
                 >
                   ${esc(prefix)}${esc(opt)}
                 </button>`;
@@ -280,13 +280,13 @@
       const dzBlock = pl
         ? `
           <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:14px;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-weight:800;color:var(--gold-bright);">🎧 Ta playlist Deezer est prête !</div>
+            <div style="font-weight:800;color:var(--gold-bright);">🎧 Ta playlist ${pl.source === 'spotify' ? 'Spotify' : 'Deezer'} est prête !</div>
             <div class="player-row" style="text-align:left;">
               <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                 ${pl.cover ? `<img src="${esc(pl.cover)}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />` : '<span>🎶</span>'}
                 <div style="min-width:0;">
                   <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(pl.playlistTitle)}</div>
-                  <div class="muted" style="font-size:0.78rem;">${pl.trackCount} titre(s)</div>
+                  <div class="muted" style="font-size:0.78rem;">${pl.source === 'spotify' && pl.totalSourceTracks > pl.trackCount ? `${pl.trackCount} / ${pl.totalSourceTracks} titres trouvés` : `${pl.trackCount} titre(s)`}</div>
                 </div>
               </div>
               <button type="button" id="btn-pl-remove" class="btn btn-sm btn-red" style="padding:6px 10px;">✕</button>
@@ -294,11 +294,11 @@
           </div>`
         : `
           <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:14px;display:flex;flex-direction:column;gap:8px;text-align:left;">
-            <div style="font-weight:800;color:var(--gold-bright);text-align:center;">🎧 Ajoute ta playlist Deezer (optionnel)</div>
+            <div style="font-weight:800;color:var(--gold-bright);text-align:center;">🎧 Ajoute ta playlist Deezer ou Spotify (optionnel)</div>
             <div class="muted" style="font-size:0.78rem;text-align:center;">
-              Pour le jeu <em>« À qui la chanson ? »</em> : sur Deezer, passe ta playlist en <strong>publique</strong> → <em>Partager → Copier le lien</em>.
+              Pour le jeu <em>« À qui la chanson ? »</em> : passe ta playlist en <strong>publique</strong> → <em>Partager → Copier le lien</em>.
             </div>
-            <input id="play-dz-url" type="text" placeholder="Colle ton lien Deezer ici…" autocomplete="off" value="${esc(prevUrl)}" />
+            <input id="play-dz-url" type="text" placeholder="Colle ton lien Deezer ou Spotify ici…" autocomplete="off" value="${esc(prevUrl)}" />
             <button type="button" id="btn-pl-add" class="btn btn-gold btn-sm" style="width:100%;padding:11px;">+ Envoyer ma playlist</button>
             <div id="play-dz-status" class="muted" style="font-size:0.8rem;text-align:center;display:none;"></div>
           </div>`;
@@ -331,12 +331,14 @@
         const btn = document.getElementById('btn-pl-add');
         const url = urlInput.value.trim();
         if (!url) {
-          toast('Colle d’abord le lien de ta playlist Deezer !');
+          toast('Colle d’abord le lien de ta playlist Deezer ou Spotify !');
           return;
         }
         btn.disabled = true;
         statusEl.style.display = 'block';
-        statusEl.textContent = '⏳ Vérification de ta playlist…';
+        statusEl.textContent = /spotify/i.test(url)
+          ? '⏳ Lecture Spotify & recherche des extraits audio…'
+          : '⏳ Vérification de ta playlist…';
         try {
           const res = await fetch('/api/deezer/playlists', {
             method: 'POST',
@@ -415,7 +417,7 @@
           ? `<div class="badge badge-green" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">👑 Tu as voté avec la majorité ! +${my.pointsAwarded} pts</div>`
           : `<div class="badge" style="font-size:1rem;padding:9px 16px;margin:0 auto;">Regarde le résultat sur la télé !</div>`;
       } else if (my) {
-        feedback = `<div class="badge badge-gold" style="font-size:1rem;padding:9px 16px;margin:0 auto;">⏳ Vote enregistré !</div>`;
+        feedback = `<div class="badge badge-gold" style="font-size:0.95rem;padding:9px 14px;margin:0 auto;">✓ Vote enregistré — touche un autre nom pour changer</div>`;
       }
 
       main.innerHTML = `
@@ -433,7 +435,7 @@
                     class="play-opt-btn ${isSelected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''}"
                     style="background:${esc(c.color)};"
                     data-vote="${esc(c.id)}"
-                    ${my || revealed ? 'disabled' : ''}
+                    ${revealed ? 'disabled' : ''}
                   >
                     <div style="font-size:1.7rem;">${esc(c.avatar)}</div>
                     <div>${esc(c.name)}</div>
@@ -465,7 +467,7 @@
           ? `<div class="badge badge-green" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">✅ Bravo ! +${my.pointsAwarded} pts</div>`
           : `<div class="badge badge-red" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">❌ Raté !</div>`;
       } else if (my) {
-        feedback = `<div class="badge badge-gold" style="font-size:1rem;padding:9px 16px;margin:0 auto;">⏳ Réponse enregistrée !</div>`;
+        feedback = `<div class="badge badge-gold" style="font-size:0.95rem;padding:9px 14px;margin:0 auto;">✓ Choix enregistré — touche l’autre bouton pour changer</div>`;
       }
 
       main.innerHTML = `
@@ -473,8 +475,8 @@
           <h2 style="text-align:center;color:var(--gold-bright);font-size:1.15rem;">${esc(r?.statement || '')}</h2>
           ${feedback}
           <div class="play-options" style="gap:14px;">
-            <button type="button" class="play-opt-btn opt-color-3 ${my?.choice === 1 ? 'selected' : ''} ${(revealed && r?.correctIndex !== 1) || (my && my.choice !== 1) ? 'dimmed' : ''} ${revealed && r?.correctIndex === 1 ? 'correct' : ''}" data-tf="1" style="padding:32px;font-size:1.8rem;" ${my || revealed ? 'disabled' : ''}>✅ VRAI</button>
-            <button type="button" class="play-opt-btn opt-color-0 ${my?.choice === 0 ? 'selected' : ''} ${(revealed && r?.correctIndex !== 0) || (my && my.choice !== 0) ? 'dimmed' : ''} ${revealed && r?.correctIndex === 0 ? 'correct' : ''}" data-tf="0" style="padding:32px;font-size:1.8rem;" ${my || revealed ? 'disabled' : ''}>❌ FAUX</button>
+            <button type="button" class="play-opt-btn opt-color-3 ${my?.choice === 1 ? 'selected' : ''} ${(revealed && r?.correctIndex !== 1) || (my && my.choice !== 1) ? 'dimmed' : ''} ${revealed && r?.correctIndex === 1 ? 'correct' : ''}" data-tf="1" style="padding:32px;font-size:1.8rem;" ${revealed ? 'disabled' : ''}>✅ VRAI</button>
+            <button type="button" class="play-opt-btn opt-color-0 ${my?.choice === 0 ? 'selected' : ''} ${(revealed && r?.correctIndex !== 0) || (my && my.choice !== 0) ? 'dimmed' : ''} ${revealed && r?.correctIndex === 0 ? 'correct' : ''}" data-tf="0" style="padding:32px;font-size:1.8rem;" ${revealed ? 'disabled' : ''}>❌ FAUX</button>
           </div>
         </div>
       `;
@@ -535,7 +537,7 @@
           ? `<div class="badge badge-green" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">✅ Juste prix ! +${my.pointsAwarded} pts</div>`
           : `<div class="badge badge-red" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">❌ Réponse : ${esc(r?.answer || '')}</div>`;
       } else if (my) {
-        feedback = `<div class="badge badge-gold" style="font-size:1rem;padding:9px 16px;margin:0 auto;">⏳ Réponse enregistrée !</div>`;
+        feedback = `<div class="badge badge-gold" style="font-size:0.95rem;padding:9px 14px;margin:0 auto;">✓ Choix enregistré — touche une autre valeur pour changer</div>`;
       }
 
       main.innerHTML = `
@@ -553,7 +555,7 @@
                     type="button"
                     class="play-opt-btn opt-color-${idx % 6} ${isSelected ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${dimmed ? 'dimmed' : ''}"
                     data-jp="${idx}"
-                    ${my || revealed ? 'disabled' : ''}
+                    ${revealed ? 'disabled' : ''}
                   >
                     ${esc(opt)}
                   </button>`;
@@ -585,7 +587,7 @@
           ? `<div class="badge badge-green" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">✅ Bravo ! +${my.pointsAwarded} pts</div>`
           : `<div class="badge badge-red" style="font-size:1.05rem;padding:10px 18px;margin:0 auto;">❌ C’était ${esc(r?.correctOwner || '')} !</div>`;
       } else if (my) {
-        feedback = `<div class="badge badge-gold" style="font-size:1rem;padding:9px 16px;margin:0 auto;">⏳ Vote enregistré !</div>`;
+        feedback = `<div class="badge badge-gold" style="font-size:0.95rem;padding:9px 14px;margin:0 auto;">✓ Vote enregistré — touche un autre nom pour changer</div>`;
       }
 
       main.innerHTML = `
@@ -604,7 +606,7 @@
                     type="button"
                     class="play-opt-btn opt-color-${idx % 6} ${isSelected ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${dimmed ? 'dimmed' : ''}"
                     data-dz-opt="${idx}"
-                    ${my || revealed ? 'disabled' : ''}
+                    ${revealed ? 'disabled' : ''}
                   >
                     👤 ${esc(opt)}
                   </button>`;

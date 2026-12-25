@@ -136,16 +136,16 @@
 
         <section class="card panel">
           <h2>
-            <span>🎧 Playlists Deezer (publiques)</span>
+            <span>🎧 Playlists Deezer &amp; Spotify (publiques)</span>
             <span id="deezer-count-pill" class="badge badge-red">0 playlist</span>
           </h2>
           <p class="muted" style="font-size:0.84rem;">
-            Aucune clé API nécessaire ! Sur Deezer, passe une playlist en <strong>publique</strong> → <em>Partager → Copier le lien</em>, puis ajoute <strong>une playlist par personne</strong> pour jouer à <strong>« À qui appartient cette chanson ? »</strong>.
+            Aucune clé API nécessaire ! Colle un lien public <strong>Deezer</strong> <em>ou</em> <strong>Spotify</strong> (<em>Partager → Copier le lien</em>). Pour Spotify, les extraits audio 30 s sont retrouvés automatiquement sur Deezer.
           </p>
           <form id="deezer-add-form" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row" style="align-items:stretch;">
               <input id="dz-owner" type="text" maxlength="24" placeholder="Prénom (ex. Papa)" style="flex:0.7;min-width:130px;" />
-              <input id="dz-url" type="text" placeholder="Lien ou ID de playlist Deezer…" style="flex:1.6;min-width:190px;" />
+              <input id="dz-url" type="text" placeholder="Lien playlist Deezer ou Spotify…" style="flex:1.6;min-width:190px;" />
               <button type="submit" id="dz-submit" class="btn btn-gold btn-sm">+ Ajouter</button>
             </div>
           </form>

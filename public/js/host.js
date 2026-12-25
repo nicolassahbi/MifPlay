@@ -289,12 +289,20 @@
 
     if (gameState.mode === 'photo_zoom') {
       const active = gameState.buzzes[0];
+      const previewUrl = gameState.round?.photoUrl || '';
       liveBody.innerHTML = `
-        <div class="host-secret-box" style="margin-bottom:12px;">
-          <strong>🔒 Info privée (animateur uniquement) :</strong><br/>
-          Réponse : <strong>${esc(secret?.caption || 'Sans légende')}</strong><br/>
-          Date : <strong>${esc(secret?.dateLabel || 'Inconnue')}</strong><br/>
-          ${secret?.hint ? `Indice : ${esc(secret.hint)}` : '<span class="muted">Aucun indice saisi pour cette photo.</span>'}
+        <div class="host-secret-box" style="margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          ${
+            previewUrl
+              ? `<img src="${esc(previewUrl)}" alt="Aperçu animateur" style="width:170px;height:120px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);background:#0a1712;flex-shrink:0;" />`
+              : ''
+          }
+          <div style="min-width:180px;flex:1;">
+            <strong>🔒 Info privée (animateur uniquement) :</strong><br/>
+            Réponse : <strong>${esc(secret?.caption || 'Sans légende')}</strong><br/>
+            Date : <strong>${esc(secret?.dateLabel || 'Inconnue')}</strong><br/>
+            ${secret?.hint ? `Indice : ${esc(secret.hint)}` : '<span class="muted">Aucun indice saisi pour cette photo.</span>'}
+          </div>
         </div>
 
         ${
@@ -322,7 +330,7 @@
       document.getElementById('hc-zoom-ko')?.addEventListener('click', () => socket.emit('host:zoomJudge', { verdict: 'wrong' }));
       document.getElementById('hc-hint')?.addEventListener('click', () => socket.emit('host:toggleHint'));
       document.getElementById('hc-reveal')?.addEventListener('click', () => socket.emit('host:reveal'));
-      document.getElementById('hc-reset-buzz')?.addEventListener('click', () => socket.emit('host:resetBuzzers', { unlock: true, clearBlocked: false }));
+      document.getElementById('hc-reset-buzz')?.addEventListener('click', () => socket.emit('host:resetBuzzers', { unlock: true, clearBlocked: true }));
       document.getElementById('hc-next')?.addEventListener('click', () => socket.emit('host:nextRound'));
       return;
     }
@@ -626,20 +634,32 @@
 
     dzList.innerHTML = list
       .map(
-        (pl) => `
+        (pl) => {
+          const isSpotify = pl.source === 'spotify';
+          const srcBadge = isSpotify
+            ? `<span class="badge badge-green" style="padding:1px 6px;font-size:0.68rem;">Spotify</span>`
+            : `<span class="badge" style="padding:1px 6px;font-size:0.68rem;">Deezer</span>`;
+          const countText =
+            isSpotify && pl.totalSourceTracks && pl.totalSourceTracks > pl.trackCount
+              ? `${pl.trackCount} / ${pl.totalSourceTracks} titres trouvés`
+              : `${pl.trackCount} titre(s) avec extrait 30 s`;
+          return `
       <div class="player-row" data-dz-id="${esc(pl.id)}" style="flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
           ${pl.cover ? `<img src="${esc(pl.cover)}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" />` : `<span style="font-size:1.4rem;">🎧</span>`}
           <div style="min-width:0;flex:1;">
-            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(pl.playlistTitle)}</div>
-            <div class="muted" style="font-size:0.78rem;">${pl.trackCount} titre(s) avec extrait 30 s</div>
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;">
+              <span>${esc(pl.playlistTitle)}</span>${srcBadge}
+            </div>
+            <div class="muted" style="font-size:0.78rem;">${countText}</div>
           </div>
         </div>
         <div class="row" style="gap:6px;">
           <input type="text" class="js-dz-owner" value="${esc(pl.ownerName)}" maxlength="24" style="width:110px;padding:6px 8px;font-size:0.84rem;" />
           <button type="button" class="btn btn-sm btn-red js-dz-del" style="padding:5px 8px;">✕</button>
         </div>
-      </div>`
+      </div>`;
+        }
       )
       .join('');
 
@@ -675,7 +695,9 @@
     }
     dzSubmit.disabled = true;
     dzStatus.style.display = 'block';
-    dzStatus.textContent = '⏳ Récupération de la playlist Deezer…';
+    dzStatus.textContent = /spotify/i.test(url)
+      ? '⏳ Lecture Spotify & recherche des extraits audio…'
+      : '⏳ Récupération de la playlist Deezer…';
     try {
       const res = await fetch('/api/deezer/playlists', {
         method: 'POST',
@@ -683,8 +705,12 @@
         body: JSON.stringify({ ownerName, url }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erreur Deezer');
-      dzStatus.textContent = `✅ Playlist « ${data.playlist.playlistTitle} » ajoutée pour ${data.playlist.ownerName} (${data.playlist.trackCount} titres) !`;
+      if (!res.ok) throw new Error(data.error || 'Erreur playlist');
+      const foundInfo =
+        data.playlist.source === 'spotify' && data.playlist.totalSourceTracks > data.playlist.trackCount
+          ? `${data.playlist.trackCount} / ${data.playlist.totalSourceTracks} titres trouvés`
+          : `${data.playlist.trackCount} titres`;
+      dzStatus.textContent = `✅ Playlist « ${data.playlist.playlistTitle} » ajoutée pour ${data.playlist.ownerName} (${foundInfo}) !`;
       dzOwner.value = '';
       dzUrl.value = '';
       renderDeezerPlaylists(data.playlists || []);

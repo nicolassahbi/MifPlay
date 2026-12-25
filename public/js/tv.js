@@ -333,9 +333,9 @@
               <div class="game-tile-icon">🎧</div>
               <div>
                 <h3>À qui la chanson ?</h3>
-                <p>Devine de quelle playlist Deezer ça vient !</p>
+                <p>Devine de quelle playlist Deezer / Spotify ça vient !</p>
               </div>
-              <span class="badge badge-gold">Deezer • ${state.deezerCounts?.owners || 0} perso.</span>
+              <span class="badge badge-gold">Deezer/Spotify • ${state.deezerCounts?.owners || 0}</span>
             </button>
 
             <button class="card game-tile" data-start="buzzer">
@@ -351,7 +351,7 @@
               <div class="game-tile-icon">⚙️</div>
               <div>
                 <h3>Console /host</h3>
-                <p>Google Photos, Deezer & scores.</p>
+                <p>Google Photos, Deezer/Spotify &amp; scores.</p>
               </div>
               <span class="badge">Ouvrir →</span>
             </a>
